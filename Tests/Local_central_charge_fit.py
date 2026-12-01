@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -8,10 +7,10 @@ import matplotlib.pyplot as plt
 from dmrg.central_charge import fit_central_charge_local
 
 # Load data
-L = 199
-chi = 64
-Jeff = -1.0
-trim = 85
+L = 100
+chi = 32
+Jeff = 1.0
+trim = 0
 
 S = np.load(f"anyon_entropy_L={L}_chi={chi}_Jeff={Jeff}.npy")
 nn = np.load(f"anyon_nn_L={L}_chi={chi}_Jeff={Jeff}.npy")
