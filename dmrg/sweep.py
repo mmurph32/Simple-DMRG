@@ -80,6 +80,12 @@ def sweep(mps, mpo, bond_dim, number_of_sweeps, tol, verbose=True):
 
         # Sweep left -> right
         for i in range(N - 1):
+            if verbose:
+                print(
+                    f"\rSweep {n+1}/{number_of_sweeps} "
+                    f"[L -> R] Sites ({i}, {i+1})",
+                    end="", flush=True
+                )
 
             theta = np.tensordot(
                 mps.tensors[i],
@@ -107,6 +113,13 @@ def sweep(mps, mpo, bond_dim, number_of_sweeps, tol, verbose=True):
         right_envs[N] = np.ones((1, 1, 1))
         # Sweep right -> left
         for i in range(N - 1, 0, -1):
+
+            if verbose:
+                print(
+                    f"\rSweep {n+1}/{number_of_sweeps} "
+                    f"[R -> L] Sites ({i-1}, {i})",
+                    end="", flush=True
+                )
 
             theta = np.tensordot(
                 mps.tensors[i - 1],

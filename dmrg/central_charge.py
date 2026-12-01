@@ -52,6 +52,61 @@ def fit_central_charge(S, trim=5):
 
     return c, slope, intercept, x
 
+
+
+def fit_central_charge_local(S, observable, trim=5):
+    """
+    Spatial Calabrese-Cardy fit with a local observable correction.
+
+    S(ell) = a + (c/6)*log(d(ell)) + A*observable(ell)
+
+    Parameters
+    ----------
+    S : array, length L-1
+        Entanglement entropy at every cut.
+
+    observable : array, length L-1
+        Local expectation value associated with each cut.
+
+    trim : int
+        Number of sites excluded near each boundary.
+    """
+    import numpy as np
+
+    S = np.asarray(S)
+    observable = np.asarray(observable)
+
+    if len(S) != len(observable):
+        raise ValueError("S and observable must have the same length")
+
+    L = len(S) + 1
+    ell = np.arange(1, L)
+
+    x = np.log(
+        (2 * L / np.pi) *
+        np.sin(np.pi * ell / L)
+    )
+
+    mask = (ell > trim) & (ell < L - trim)
+
+    # Fit S = a + slope*x + A*observable
+    X = np.column_stack([
+        np.ones(mask.sum()),
+        x[mask],
+        observable[mask]
+    ])
+
+    a, slope, A = np.linalg.lstsq(
+        X, S[mask], rcond=None
+    )[0]
+
+    c = 6 * slope
+
+    S_corrected = S - A * observable
+
+    return c, A, S_corrected, x
+
+
 def idmrg_snapshots(
     mpo3,
     phi,

@@ -184,6 +184,8 @@ def anyon_grow_and_sweep(jeff, chi_max, max_sites, penalty=75.0,
 
     E_before = energy(mps, mpo)
 
+    print("iDMRG Growth Complete, now polishing...")
+
     mps, E_after = sweep(
         mps, mpo,
         bond_dim=chi_max,
