@@ -58,3 +58,56 @@ def local_correlators(mps):
         left /= np.trace(left).real
 
     return nn
+
+def local_occupation(mps):
+
+    A = mps.tensors
+    L = len(A)
+
+    # Right environments
+    right = [None] * (L + 1)
+    right[L] = np.ones((1, 1), dtype=complex)
+
+    for j in range(L - 1, -1, -1):
+
+        right[j] = np.einsum(
+            'asr,bsu,ru->ab',
+            A[j].conj(), A[j], right[j+1],
+            optimize=True
+        )
+
+        right[j] /= np.trace(right[j]).real
+
+    # Left environment
+    left = np.ones((1, 1), dtype=complex)
+    n = np.zeros(L)
+
+    for j in range(L):
+
+        # Project onto identity fusion label (index 0)
+        B = A[j][:, 0, :]
+
+        numerator = np.einsum(
+            'ab,ar,bs,rs->',
+            left, B.conj(), B, right[j+1],
+            optimize=True
+        ).real
+
+        denominator = np.einsum(
+            'ab,apr,bps,rs->',
+            left, A[j].conj(), A[j], right[j+1],
+            optimize=True
+        ).real
+
+        n[j] = numerator / denominator
+
+        # Update left environment
+        left = np.einsum(
+            'ab,asr,bsu->ru',
+            left, A[j].conj(), A[j],
+            optimize=True
+        )
+
+        left /= np.trace(left).real
+
+    return n

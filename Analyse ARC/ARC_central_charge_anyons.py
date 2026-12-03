@@ -2,25 +2,46 @@ import numpy as np
 import matplotlib.pyplot as plt
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dmrg.central_charge import fit_central_charge_local
 
-# Results directory
-RUN = Path(r"C:\Users\maxmu\Documents\Oxford ARC\projects\AGS Anyons\outputs\8_Week_M\golden_test_L100_chi32_v7")
-
+# ========================================
 # Parameters
-L = 100
-chi = 32
-Jeff = -1.0
-trim = 20
+# ========================================
 
+L = 103
+chi = 64
+Jeff = -1.0
+trim = 0
+
+tag = ""  # Use "v2" etc. of repeated
+
+# ========================================
+# Results directory
+# ========================================
+
+OUTPUTS = Path(r"Z:\projects\AGS_Anyons\outputs\8_Week_M")
+
+RUN_NAME = f"golden_chain_L={L}_chi={chi}_Jeff={Jeff}"
+
+if tag:
+    RUN_NAME += f"_{tag}"
+
+RUN = OUTPUTS / RUN_NAME
+
+# ========================================
 # Load data
+# ========================================
+
 S = np.load(RUN / f"anyon_entropy_L={L}_chi={chi}_Jeff={Jeff}.npy")
 nn = np.load(RUN / f"anyon_nn_L={L}_chi={chi}_Jeff={Jeff}.npy")
 
-# Fit central charge
+# ========================================
+# Central charge fit
+# ========================================
+
 c, A, S_corrected, x = fit_central_charge_local(
     S, nn, trim=trim
 )
@@ -32,7 +53,7 @@ slope, intercept = np.polyfit(x[mask], S_corrected[mask], 1)
 S_fit = slope * x + intercept
 
 print(f"Central charge: c = {c:.6f}")
-print(f"Correction coefficient A = {A:.6f}")
+#print(f"Correction coefficient A = {A:.6f}")
 
 # ========================================
 # Plot 1: Entropy vs bond position
@@ -89,3 +110,20 @@ ax[1].legend()
 
 plt.tight_layout()
 plt.show()
+
+
+# ell = np.arange(1, L)
+
+# fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+
+# ax[0].plot(ell, S, ".-")
+# ax[0].set_ylabel("Entropy")
+# ax[0].set_title(f"L={L}, chi={chi}, Jeff={Jeff}")
+
+# ax[1].plot(ell, nn, ".-")
+# ax[1].set_ylabel(r"$\langle n_i n_{i+1}\rangle$")
+# ax[1].set_xlabel("Bond position")
+
+# plt.tight_layout()
+# plt.show()
+

@@ -7,13 +7,19 @@ import matplotlib.pyplot as plt
 from dmrg.central_charge import fit_central_charge_local
 
 # Load data
-L = 100
+L = 199
 chi = 32
-Jeff = 1.0
-trim = 0
+Jeff = -1.0
+trim = 30
 
-S = np.load(f"anyon_entropy_L={L}_chi={chi}_Jeff={Jeff}.npy")
-nn = np.load(f"anyon_nn_L={L}_chi={chi}_Jeff={Jeff}.npy")
+
+# Data directory
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "Data"
+
+# Load data
+S = np.load(DATA / f"anyon_entropy_L={L}_chi={chi}_Jeff={Jeff}.npy")
+nn = np.load(DATA / f"anyon_nn_L={L}_chi={chi}_Jeff={Jeff}.npy")
 
 # Fit with local observable correction
 c, A, S_corrected, x = fit_central_charge_local(
@@ -107,5 +113,3 @@ ax[1].legend()
 
 plt.tight_layout()
 plt.show()
-
-
