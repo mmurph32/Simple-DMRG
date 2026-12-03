@@ -8,7 +8,7 @@ from pathlib import Path
 
 L = 101
 chi = 32
-Jeff = 1.0
+Jeff = -1.0
 trim = 20
 
 shift = 0  # Try 0 or 1

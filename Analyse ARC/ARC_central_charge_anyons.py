@@ -6,25 +6,30 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dmrg.central_charge import fit_central_charge_local
-
 # ========================================
 # Parameters
 # ========================================
 
 L = 103
-chi = 64
+chi = 32
 Jeff = -1.0
-trim = 0
+trim = 10
 
-tag = ""  # Use "v2" etc. of repeated
+x_initial = 1
+x_final = 1
+
+tag = ""
 
 # ========================================
 # Results directory
 # ========================================
 
-OUTPUTS = Path(r"Z:\projects\AGS_Anyons\outputs\8_Week_M")
+OUTPUTS = Path(r"Z:\projects\AGS_Anyons\outputs")
 
-RUN_NAME = f"golden_chain_L={L}_chi={chi}_Jeff={Jeff}"
+RUN_NAME = (
+    f"golden_chain_L={L}_chi={chi}_Jeff={Jeff}"
+    f"_xi={x_initial}_xf={x_final}"
+)
 
 if tag:
     RUN_NAME += f"_{tag}"
@@ -35,8 +40,10 @@ RUN = OUTPUTS / RUN_NAME
 # Load data
 # ========================================
 
-S = np.load(RUN / f"anyon_entropy_L={L}_chi={chi}_Jeff={Jeff}.npy")
-nn = np.load(RUN / f"anyon_nn_L={L}_chi={chi}_Jeff={Jeff}.npy")
+SUFFIX = f"L={L}_chi={chi}_Jeff={Jeff}"
+
+S = np.load(RUN / f"anyon_entropy_{SUFFIX}.npy")
+nn = np.load(RUN / f"anyon_nn_{SUFFIX}.npy")
 
 # ========================================
 # Central charge fit
