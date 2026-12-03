@@ -7,10 +7,10 @@ import matplotlib.pyplot as plt
 from dmrg.central_charge import fit_central_charge_local
 
 # Load data
-L = 199
+L = 101
 chi = 32
 Jeff = -1.0
-trim = 30
+trim = 20
 
 
 # Data directory

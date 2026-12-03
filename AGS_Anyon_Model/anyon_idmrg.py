@@ -25,7 +25,7 @@ from dmrg.energy import energy
 
 
 def anyon_idmrg(jeff, chi_max, max_sites, penalty=75.0,
-                svd_min=1e-12, verbose=True, x_final=1,
+                svd_min=1e-12, verbose=True, x_initial=1, x_final=1,
                 boundary_penalty=None):
 
     """Grow by two sites. For odd L, initialize one extra site."""
@@ -37,7 +37,7 @@ def anyon_idmrg(jeff, chi_max, max_sites, penalty=75.0,
     grow_sites = max_sites - (max_sites % 2)
 
     first, even, odd, last = fibonacci_bulk(
-        jeff, penalty,
+        jeff, penalty, x_initial=x_initial,
         x_final=x_final,
         boundary_penalty=boundary_penalty
     )
@@ -164,11 +164,12 @@ def anyon_idmrg(jeff, chi_max, max_sites, penalty=75.0,
 
 def anyon_grow_and_sweep(jeff, chi_max, max_sites, penalty=75.0,
                          number_of_sweeps=10, tol=1e-9,
-                         verbose=True, x_final=1,
+                         verbose=True, x_initial=1,  x_final=1,
                          boundary_penalty=None):
 
     mpo = fibonacci_scalable_mpo(
         max_sites, jeff, penalty,
+        x_initial=x_initial,
         x_final=x_final,
         boundary_penalty=boundary_penalty
     )
@@ -176,6 +177,7 @@ def anyon_grow_and_sweep(jeff, chi_max, max_sites, penalty=75.0,
     mps, history = anyon_idmrg(
         jeff, chi_max, max_sites, penalty,
         verbose=verbose,
+        x_initial=x_initial,
         x_final=x_final,
         boundary_penalty=boundary_penalty
     )

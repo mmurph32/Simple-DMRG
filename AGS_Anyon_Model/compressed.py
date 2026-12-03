@@ -12,12 +12,12 @@ def _row_basis(rows, tol=1e-11):
     return vh[:np.count_nonzero(s > tol * s[0])]
 
 
-def fibonacci_small_bulk(jeff, penalty=75.0, theta=6*np.pi/5,
+def fibonacci_small_bulk(jeff, penalty=75.0, theta=6*np.pi/5, x_initial=1,
                          x_final=1, boundary_penalty=None,
                          right_parity=1):
 
     first, even, odd, last = fibonacci_bulk(
-        jeff, penalty, theta, x_final, boundary_penalty
+        jeff, penalty, theta, x_initial, x_final, boundary_penalty
     )
 
     D = even.shape[0]
@@ -91,7 +91,7 @@ def fibonacci_small_bulk(jeff, penalty=75.0, theta=6*np.pi/5,
 
 
 def fibonacci_small_mpo(L, jeff, penalty=75.0,
-                        theta=6*np.pi/5,
+                        theta=6*np.pi/5, x_initial=1,
                         x_final=1, boundary_penalty=None):
 
     if L < 4:
@@ -100,7 +100,7 @@ def fibonacci_small_mpo(L, jeff, penalty=75.0,
     right_parity = (L - 1) % 2
 
     first, even, odd, last = fibonacci_small_bulk(
-        jeff, penalty, theta,
+        jeff, penalty, theta, x_initial,
         x_final, boundary_penalty,
         right_parity=right_parity
     )

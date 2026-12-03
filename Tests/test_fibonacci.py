@@ -8,9 +8,9 @@ from AGS_Anyon_Model.anyon_idmrg import anyon_grow_and_sweep
 from dmrg.entanglement import entanglement_entropy
 from AGS_Anyon_Model.local_correlators import local_correlators
 
-L = 199
+L = 101
 chi = 32
-Jeff = 1.0 
+Jeff = -1.0 
 
 # Jeff = +1 -> c = 0.8 -> L -> 3k + 1;        Jeff = -1 -> c = 0.7 -> L -> 2k + 1
 
@@ -18,11 +18,13 @@ mps, E, E_before, history = anyon_grow_and_sweep(
     jeff=Jeff,
     chi_max=chi,
     max_sites=L,
-    penalty=100,
+    penalty=50, # Blockade Constraint
+    boundary_penalty=50,
     number_of_sweeps=5,
     tol=1e-9,
     verbose=True,
-    x_final=0 # (0, 1) = (1, tau)
+    x_initial=1,
+    x_final=1 # (0, 1) = (1, tau)
 )
 
 # Entanglement entropy
@@ -134,21 +136,12 @@ def local_projectors(mps):
 
 proj = local_projectors(mps)
 
-print("Entropy length:", len(S))
-print("Projector length:", len(proj))
-print("Minimum projector:", np.min(proj))
-print("Maximum projector:", np.max(proj))
 
-np.save(
-    DATA / f"anyon_P1_L={L}_chi={chi}_Jeff={Jeff}.npy",
-    proj
-)
-
-plt.plot(np.arange(2, L), proj, ".-")
-plt.xlabel("Central fusion label position")
-plt.ylabel(r"$\langle P^{(1)}_{i,i+1}\rangle$")
-plt.tight_layout()
-plt.show()
+# plt.plot(np.arange(2, L), proj, ".-")
+# plt.xlabel("Central fusion label position")
+# plt.ylabel(r"$\langle P^{(1)}_{i,i+1}\rangle$")
+# plt.tight_layout()
+# plt.show()
 
 np.save(
     DATA / f"anyon_P1_L={L}_chi={chi}_Jeff={Jeff}.npy",

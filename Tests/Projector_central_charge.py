@@ -6,10 +6,10 @@ from pathlib import Path
 # Parameters
 # ========================================
 
-L = 199
+L = 101
 chi = 32
-Jeff = -1.0
-trim = 40
+Jeff = 1.0
+trim = 20
 
 shift = 0  # Try 0 or 1
 
@@ -22,6 +22,7 @@ DATA = ROOT / "Data"
 
 S = np.load(DATA / f"anyon_entropy_L={L}_chi={chi}_Jeff={Jeff}.npy")
 proj = np.load(DATA / f"anyon_P1_L={L}_chi={chi}_Jeff={Jeff}.npy")
+
 
 # ========================================
 # Align projector with entropy cuts
