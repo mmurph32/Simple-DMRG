@@ -7,9 +7,9 @@ import matplotlib.pyplot as plt
 from dmrg.central_charge import fit_central_charge_local
 
 # Load data
-L = 101
+L = 103
 chi = 32
-Jeff = -1.0
+Jeff = -1
 trim = 20
 
 

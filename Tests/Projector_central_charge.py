@@ -6,7 +6,7 @@ from pathlib import Path
 # Parameters
 # ========================================
 
-L = 101
+L = 103
 chi = 32
 Jeff = -1.0
 trim = 20
@@ -40,126 +40,80 @@ else:
 # ========================================
 # Central charge fit
 # ========================================
+# ========================================
+# Central charge fit
+# ========================================
 
-x = np.log(
-    (2 * L / np.pi) * np.sin(np.pi * ell / L)
+trim = 20
+
+N = L - 1
+
+j = np.arange(L)
+
+# Exclude the two endpoints
+mask = (j > trim) & (j < N - trim)
+
+x = np.full(L, np.nan)
+
+x[1:-1] = np.log(
+    N * np.sin(np.pi * j[1:-1] / N)
 )
 
-mask = (
-    (ell > trim)
-    & (ell < L - trim)
-    & np.isfinite(P)
-)
-
-# Fit S = a + (c/6)*x + A*P
+# Fit S = a + (c/6)*x + b*n
 
 X = np.column_stack([
     np.ones(mask.sum()),
     x[mask],
-    P[mask]
+    n[mask]
 ])
 
-a, slope, A = np.linalg.lstsq(
-    X, S[mask], rcond=None
+a, slope, b = np.linalg.lstsq(
+    X, S_anyon[mask], rcond=None
 )[0]
 
 c = 6 * slope
 
-S_corrected = S - A * P
-S_fit = a + slope * x
+S_corrected = S_anyon - b*n
+S_fit = a + slope*x
 
-c_raw = 6 * np.polyfit(x[mask], S[mask], 1)[0]
+c_raw = 6 * np.polyfit(
+    x[mask], S_anyon[mask], 1
+)[0]
 
-print(f"Raw central charge: c = {c_raw:.6f}")
-print(f"Corrected central charge: c = {c:.6f}")
-print(f"Correction coefficient A = {A:.6f}")
-
-# ========================================
-# Plot 1: Entropy vs bond position
-# ========================================
-
-fig, ax = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
-
-ax[0].scatter(ell[mask], S[mask],
-              s=15, color="blue", label="Original")
-
-ax[0].scatter(ell[~mask], S[~mask],
-              s=10, marker="x", color="grey",
-              label="Excluded")
-
-ax[0].set_title("Original entropy")
-ax[0].set_xlabel("Bond position")
-ax[0].set_ylabel("Entanglement entropy")
-ax[0].legend()
-
-ax[1].scatter(ell[mask], S_corrected[mask],
-              s=15, color="blue", label="Corrected")
-
-ax[1].scatter(ell[~mask], S_corrected[~mask],
-              s=10, marker="x", color="grey",
-              label="Excluded")
-
-ax[1].plot(ell, S_fit, color="red", linewidth=2,
-           label=f"Fit: c = {c:.4f}")
-
-ax[1].set_title("Projector-corrected entropy")
-ax[1].set_xlabel("Bond position")
-ax[1].legend()
-
-plt.tight_layout()
-plt.show()
+print(f"Raw central charge:       {c_raw:.6f}")
+print(f"Corrected central charge: {c:.6f}")
+print(f"Correction coefficient:   {b:.6f}")
 
 # ========================================
-# Plot 2: Entropy vs conformal coordinate
+# Plot original and corrected entropy
 # ========================================
 
 fig, ax = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
 
-order = np.argsort(x)
-
-ax[0].scatter(x[mask], S[mask],
-              s=15, color="blue", label="Original")
-
-ax[0].scatter(x[~mask], S[~mask],
-              s=10, marker="x", color="grey",
-              label="Excluded")
-
-ax[0].set_title("Original entropy")
-ax[0].set_xlabel(r"$\ln[\frac{2L}{\pi}\sin(\frac{\pi\ell}{L})]$")
-ax[0].set_ylabel("Entanglement entropy")
+ax[0].plot(j, S_anyon, ".-", label="Original")
+ax[0].set_title("Charge-resolved entropy")
+ax[0].set_xlabel("Position")
+ax[0].set_ylabel("Entropy")
 ax[0].legend()
 
-ax[1].scatter(x[mask], S_corrected[mask],
-              s=15, color="blue", label="Corrected")
+ax[1].scatter(
+    j[mask], S_corrected[mask],
+    s=15, color="blue", label="Corrected"
+)
 
-ax[1].scatter(x[~mask], S_corrected[~mask],
-              s=10, marker="x", color="grey",
-              label="Excluded")
+ax[1].scatter(
+    j[~mask], S_corrected[~mask],
+    s=10, color="grey", label="Excluded"
+)
 
-ax[1].plot(x[order], S_fit[order],
-           color="red", linewidth=2,
-           label=f"Fit: c = {c:.4f}")
+ax[1].plot(
+    j, S_fit, color="red",
+    label=f"Fit: c = {c:.4f}"
+)
 
-ax[1].set_title("Projector-corrected entropy")
-ax[1].set_xlabel(r"$\ln[\frac{2L}{\pi}\sin(\frac{\pi\ell}{L})]$")
+ax[1].set_title("Occupation-corrected entropy")
+ax[1].set_xlabel("Position")
 ax[1].legend()
 
 plt.tight_layout()
 plt.show()
-
-# ========================================
-# Plot 3: Entropy and local projector
-# ========================================
-
-# fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
-
-# ax[0].plot(ell, S, ".-")
-# ax[0].set_ylabel("Entropy")
-# ax[0].set_title(f"L={L}, chi={chi}, Jeff={Jeff}")
-
-# ax[1].plot(ell, P, ".-")
-# ax[1].set_ylabel(r"$\langle P^{(1)}_{i,i+1}\rangle$")
-# ax[1].set_xlabel("Bond position")
-
-# plt.tight_layout()
-# plt.show()

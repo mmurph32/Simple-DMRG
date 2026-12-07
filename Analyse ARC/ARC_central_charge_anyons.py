@@ -10,13 +10,13 @@ from dmrg.central_charge import fit_central_charge_local
 # Parameters
 # ========================================
 
-L = 103
-chi = 32
+L = 499
+chi = 128
 Jeff = -1.0
-trim = 10
+trim = 100
 
-x_initial = 1
-x_final = 1
+x_initial = 0
+x_final = 0
 
 tag = ""
 
@@ -60,7 +60,7 @@ slope, intercept = np.polyfit(x[mask], S_corrected[mask], 1)
 S_fit = slope * x + intercept
 
 print(f"Central charge: c = {c:.6f}")
-#print(f"Correction coefficient A = {A:.6f}")
+print(f"Correction coefficient A = {A:.6f}")
 
 # ========================================
 # Plot 1: Entropy vs bond position
@@ -119,18 +119,18 @@ plt.tight_layout()
 plt.show()
 
 
-# ell = np.arange(1, L)
+ell = np.arange(1, L)
 
-# fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
 
-# ax[0].plot(ell, S, ".-")
-# ax[0].set_ylabel("Entropy")
-# ax[0].set_title(f"L={L}, chi={chi}, Jeff={Jeff}")
+ax[0].plot(ell, S, ".-")
+ax[0].set_ylabel("Entropy")
+ax[0].set_title(f"L={L}, chi={chi}, Jeff={Jeff}")
 
-# ax[1].plot(ell, nn, ".-")
-# ax[1].set_ylabel(r"$\langle n_i n_{i+1}\rangle$")
-# ax[1].set_xlabel("Bond position")
+ax[1].plot(ell, nn, ".-")
+ax[1].set_ylabel(r"$\langle n_i n_{i+1}\rangle$")
+ax[1].set_xlabel("Bond position")
 
-# plt.tight_layout()
-# plt.show()
+plt.tight_layout()
+plt.show()
 
