@@ -62,3 +62,22 @@ error = np.max(np.abs(H_mpo - H))
 print("Maximum MPO error:", error)
 print("MPO Hermiticity error:",
       np.max(np.abs(H_mpo - H_mpo.conj().T)))
+
+from AGS_Anyon_Model.fibonacci import hamiltonian_dense
+
+L = 7
+
+H = hamiltonian_dense(L, jeff=0.63, penalty=50)
+
+perm = [
+    int(f"{i:0{L}b}"[::-1], 2)
+    for i in range(2**L)
+]
+
+H_reflected = H[np.ix_(perm, perm)]
+
+print("Reflection error:",
+      np.max(np.abs(H - H_reflected)))
+
+print("Reflection + conjugation error:",
+      np.max(np.abs(H - H_reflected.conj())))

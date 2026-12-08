@@ -15,9 +15,9 @@ from AGS_Anyon_Model.anyon_entanglement import anyon_entanglement_entropy
 # Parameters
 # ========================================
 
-L = 49
+L = 103
 chi = 32
-Jeff = -1.0
+Jeff = 0.25
 
 x_initial = 0
 x_final = 0
@@ -53,9 +53,9 @@ S_anyon, n = anyon_entanglement_entropy(mps)
 
 # n = probability of tau
 
-print(f"Ground-state energy: {E:.10f}")
-print(f"Left boundary  P(tau): {n[0]:.8f}")
-print(f"Right boundary P(tau): {n[-1]:.8f}")
+# print(f"Ground-state energy: {E:.10f}")
+# print(f"Left boundary  P(tau): {n[0]:.8f}")
+# print(f"Right boundary P(tau): {n[-1]:.8f}")
 
 # ========================================
 # Save data
@@ -75,41 +75,41 @@ np.save(DATA / f"anyon_n_{SUFFIX}.npy", n)
 
 print("Data saved.")
 
-# ========================================
-# Plot 1: Compare entropy definitions
-# ========================================
+# # ========================================
+# # Plot 1: Compare entropy definitions
+# # ========================================
 
-plt.figure(figsize=(12, 5))
+# plt.figure(figsize=(12, 5))
 
-plt.plot(
-    np.arange(1, L) - 0.5,
-    S, ".-", label="Conventional MPS entropy"
-)
+# plt.plot(
+#     np.arange(1, L) - 0.5,
+#     S, ".-", label="Conventional MPS entropy"
+# )
 
-plt.plot(
-    np.arange(L),
-    S_anyon, ".-", label="Charge-resolved entropy"
-)
+# plt.plot(
+#     np.arange(L),
+#     S_anyon, ".-", label="Charge-resolved entropy"
+# )
 
-plt.xlabel("Position")
-plt.ylabel("Entanglement entropy")
-plt.title(f"L={L}, chi={chi}, Jeff={Jeff}, xi={x_initial}, xf={x_final}")
-plt.legend()
-plt.tight_layout()
-plt.show()
+# plt.xlabel("Position")
+# plt.ylabel("Entanglement entropy")
+# plt.title(f"L={L}, chi={chi}, Jeff={Jeff}, xi={x_initial}, xf={x_final}")
+# plt.legend()
+# plt.tight_layout()
+# plt.show()
 
-# ========================================
-# Plot 2: Density profile
-# ========================================
+# # ========================================
+# # Plot 2: Density profile
+# # ========================================
 
-plt.figure(figsize=(12, 4))
+# plt.figure(figsize=(12, 4))
 
-plt.plot(np.arange(L), n, "o-", markersize=3)
+# plt.plot(np.arange(L), n, "o-", markersize=3)
 
-plt.xlabel("Fusion label position")
-plt.ylabel(r"$\langle n_i\rangle$")
-plt.title(f"L={L}, chi={chi}, Jeff={Jeff}, xi={x_initial}, xf={x_final}")
-plt.ylim(-0.05, 1.05)
+# plt.xlabel("Fusion label position")
+# plt.ylabel(r"$\langle n_i\rangle$")
+# plt.title(f"L={L}, chi={chi}, Jeff={Jeff}, xi={x_initial}, xf={x_final}")
+# plt.ylim(-0.05, 1.05)
 
-plt.tight_layout()
-plt.show()
+# plt.tight_layout()
+# plt.show()

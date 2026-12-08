@@ -17,7 +17,9 @@ def fibonacci_small_bulk(jeff, penalty=75.0, theta=6*np.pi/5, x_initial=1,
                          right_parity=1):
 
     first, even, odd, last = fibonacci_bulk(
-        jeff, penalty, theta, x_initial, x_final, boundary_penalty
+        jeff, penalty, theta, x_initial, x_final,
+        boundary_penalty,
+        right_parity=right_parity
     )
 
     D = even.shape[0]

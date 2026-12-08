@@ -1,12 +1,14 @@
 import numpy as np
+import matplotlib
+matplotlib.use("QtAgg")
 import matplotlib.pyplot as plt
 from pathlib import Path
 
 
-L = 49
+L = 103
 chi = 32
-Jeff = -1.0
-trim = 10
+Jeff = 0.25
+trim = int(L * 0.2)
 
 x_initial = 0
 x_final = 0
@@ -232,29 +234,50 @@ ax[1].set_xlabel("Fusion label position")
 plt.tight_layout()
 plt.show()
 
+
 # ========================================
-# Plot 4: Compare entropy definitions
+# Fourier analysis of density
 # ========================================
 
-S_old = np.load(
-    DATA / f"anyon_entropy_{SUFFIX}.npy"
-)
+fig, ax = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
 
-plt.figure(figsize=(12, 5))
+for axis, density, title in [
+    (ax[0], n, "Full density profile"),
+    (ax[1], n[mask], "Bulk density profile")
+]:
 
-plt.plot(
-    np.arange(1, L) - 0.5,
-    S_old, ".-",
-    label="Conventional MPS entropy"
-)
+    # Remove average density
+    density = density - np.mean(density)
 
-plt.plot(
-    j, S, ".-",
-    label="Charge-resolved entropy"
-)
+    # Fourier transform
+    q = 2 * np.pi * np.fft.rfftfreq(len(density))
+    F = np.abs(np.fft.rfft(density)) / len(density)
 
-plt.xlabel("Position")
-plt.ylabel("Entanglement entropy")
-plt.legend()
+    axis.plot(q / np.pi, F, ".-")
+
+    axis.axvline(
+        0.5, color="red", linestyle="--",
+        label=r"$q=\pi/2$ (Period 4)"
+    )
+
+    axis.axvline(
+        2/3, color="orange", linestyle="--",
+        label=r"$q=2\pi/3$ (Period 3)"
+    )
+
+    axis.axvline(
+        1.0, color="green", linestyle="--",
+        label=r"$q=\pi$ (Period 2)"
+    )
+
+    axis.set_xlabel(r"$q/\pi$")
+    axis.set_title(title)
+    axis.legend()
+    axis.set_xlim(0, 1.02)
+
+ax[0].set_ylabel("Fourier amplitude")
+
+fig.suptitle(f"L={L}, chi={chi}, Jeff={Jeff}")
+
 plt.tight_layout()
 plt.show()

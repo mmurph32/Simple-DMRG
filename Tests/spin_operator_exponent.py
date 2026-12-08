@@ -5,10 +5,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "Data"
 
-L = 101
+L = 199
 chi = 32
 Jeff = -1.0
-trim = 20
+trim = 40
 
 OUTPUTS = Path(r"Z:\projects\AGS_Anyons\outputs\8_Week_M")
 
