@@ -6,15 +6,15 @@ from pathlib import Path
 # Parameters
 # ========================================
 
-L = 499
-chi = 128
-Jeff = 1.0
+L = 199
+chi = 64
+Jeff = 0.63
 trim = int(0.2 * L)
 
 x_initial = 0
 x_final = 0
 
-tag = "shared_entropy"
+tag = "ring_shared_entropy"
 
 A_manual = None  # None = automatic fit
                  # 0 = no correction
@@ -35,12 +35,6 @@ if tag:
 
 RUN = OUTPUTS / RUN_NAME
 
-print("Run directory:", RUN)
-print("Directory exists:", RUN.exists())
-
-if RUN.exists():
-    for file in RUN.glob("*.npy"):
-        print(file.name)
 
 # ========================================
 # Load data
@@ -134,17 +128,9 @@ S_fit = a + slope*x
 # Results
 # ========================================
 
-c_exact = 0.7 if Jeff < 0 else 0.8
 
-print(f"Raw central charge:       c = {c_raw:.6f}")
 print(f"Corrected central charge: c = {c:.6f}")
-# print(f"Expected central charge:  c = {c_exact:.6f}")
 print(f"Correction coefficient:   A = {A:.6f}")
-
-print(
-    f"Relative error: "
-    f"{100*abs(c-c_exact)/c_exact:.4f}%"
-)
 
 print(
     f"Correlation between x and n: "
@@ -155,52 +141,52 @@ print(
 # Plot 1: Entropy vs fusion label position
 # ========================================
 
-# fig, ax = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+fig, ax = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
 
-# ax[0].scatter(
-#     j[mask], S[mask],
-#     s=15, color="blue", label="Original"
-# )
+ax[0].scatter(
+    j[mask], S[mask],
+    s=15, color="blue", label="Original"
+)
 
-# ax[0].scatter(
-#     j[~mask], S[~mask],
-#     s=10, marker="x", color="grey",
-#     label="Excluded"
-# )
+ax[0].scatter(
+    j[~mask], S[~mask],
+    s=10, marker="x", color="grey",
+    label="Excluded"
+)
 
-# ax[0].set_title("Charge-resolved entropy")
-# ax[0].set_xlabel("Fusion label position")
-# ax[0].set_ylabel("Entanglement entropy")
-# ax[0].legend()
+ax[0].set_title("Charge-resolved entropy")
+ax[0].set_xlabel("Fusion label position")
+ax[0].set_ylabel("Entanglement entropy")
+ax[0].legend()
 
-# ax[1].scatter(
-#     j[mask], S_corrected[mask],
-#     s=15, color="blue", label="Corrected"
-# )
+ax[1].scatter(
+    j[mask], S_corrected[mask],
+    s=15, color="blue", label="Corrected"
+)
 
-# ax[1].scatter(
-#     j[~mask], S_corrected[~mask],
-#     s=10, marker="x", color="grey",
-#     label="Excluded"
-# )
+ax[1].scatter(
+    j[~mask], S_corrected[~mask],
+    s=10, marker="x", color="grey",
+    label="Excluded"
+)
 
-# ax[1].plot(
-#     j, S_fit,
-#     color="red", linewidth=2,
-#     label=f"Fit: c = {c:.4f}"
-# )
+ax[1].plot(
+    j, S_fit,
+    color="red", linewidth=2,
+    label=f"Fit: c = {c:.4f}"
+)
 
-# ax[1].set_title("Occupation-corrected entropy")
-# ax[1].set_xlabel("Fusion label position")
-# ax[1].legend()
+ax[1].set_title("Occupation-corrected entropy")
+ax[1].set_xlabel("Fusion label position")
+ax[1].legend()
 
-# fig.suptitle(
-#     f"L={L}, chi={chi}, Jeff={Jeff}, "
-#     f"BC=({x_initial},{x_final})"
-# )
+fig.suptitle(
+    f"L={L}, chi={chi}, Jeff={Jeff}, "
+    f"BC=({x_initial},{x_final})"
+)
 
-# plt.tight_layout()
-# plt.show()
+plt.tight_layout()
+plt.show()
 
 # ========================================
 # Plot 2: Entropy vs conformal coordinate
