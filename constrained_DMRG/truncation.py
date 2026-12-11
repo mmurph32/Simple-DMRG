@@ -114,9 +114,9 @@ def truncate_sectors(sectors, bond_dim, svd_min=1e-12):
 
 def truncation(theta, bond_dim, direction, svd_min=1e-12):
 
-    if direction not in ("left", "right"):
+    if direction not in ("left", "right", "centre"):
         raise ValueError("Invalid direction")
-
+    
     if bond_dim < 1:
         raise ValueError("bond_dim must be positive")
 
@@ -160,9 +160,14 @@ def truncation(theta, bond_dim, direction, svd_min=1e-12):
             M_left = U
             M_right = S[:, None] * Vh
 
-        else:
+        elif direction == "left":
 
             M_left = U * S[None, :]
+            M_right = Vh
+
+        else:
+
+            M_left = U
             M_right = Vh
 
         # Reconstruct left tensor

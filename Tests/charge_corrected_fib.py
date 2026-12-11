@@ -17,7 +17,7 @@ from AGS_Anyon_Model.anyon_entanglement import anyon_entanglement_entropy
 
 L = 103
 chi = 32
-Jeff = 0.25
+Jeff = -1.3
 
 x_initial = 0
 x_final = 0
@@ -36,8 +36,8 @@ mps, E, E_before, history = anyon_grow_and_sweep(
     max_sites=L,
     penalty=50,
     boundary_penalty=50,
-    number_of_sweeps=5,
-    tol=1e-9,
+    number_of_sweeps=3,
+    tol=1e-7,
     verbose=True,
     x_initial=x_initial,
     x_final=x_final

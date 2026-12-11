@@ -6,9 +6,9 @@ from pathlib import Path
 # Parameters
 # ========================================
 
-L = 199
-chi = 64
-Jeff = 0.63
+L = 499
+chi = 128
+Jeff = -0.4
 trim = int(0.2 * L)
 
 x_initial = 0
@@ -244,18 +244,18 @@ plt.show()
 # # Plot 3: Entropy and single-site occupation
 # # ========================================
 
-# fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
 
-# ax[0].plot(j, S, ".-")
-# ax[0].set_ylabel("Charge-resolved entropy")
-# ax[0].set_title(f"L={L}, chi={chi}, Jeff={Jeff}")
+ax[0].plot(j, S, ".-")
+ax[0].set_ylabel("Charge-resolved entropy")
+ax[0].set_title(f"L={L}, chi={chi}, Jeff={Jeff}")
 
-# ax[1].plot(j, n, ".-")
-# ax[1].set_ylabel(r"$\langle n_j\rangle$")
-# ax[1].set_xlabel("Fusion label position")
+ax[1].plot(j, n, ".-")
+ax[1].set_ylabel(r"$\langle n_j\rangle$")
+ax[1].set_xlabel("Fusion label position")
 
-# plt.tight_layout()
-# plt.show()
+plt.tight_layout()
+plt.show()
 
 # # ========================================
 # # Plot 4: Compare entropy definitions
