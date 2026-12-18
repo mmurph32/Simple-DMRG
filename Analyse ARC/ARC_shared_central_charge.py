@@ -6,9 +6,9 @@ from pathlib import Path
 # Parameters
 # ========================================
 
-L = 499
+L = 997
 chi = 128
-Jeff = -0.4
+Jeff = -0.75
 trim = int(0.2 * L)
 
 x_initial = 0
@@ -23,8 +23,8 @@ A_manual = None  # None = automatic fit
 # Results directory
 # ========================================
 
-OUTPUTS = Path(r"Z:\projects\AGS_Anyons\outputs\9_Week_M")
-
+OUTPUTS = Path(r"Y:\AGS_Anyons\outputs\9_Week_M")
+#"Y:\AGS_Anyons\outputs\9_Week_M\golden_chain_L=997_chi=128_Jeff=-0.75_xi=0_xf=0_ring_shared_entropy"
 RUN_NAME = (
     f"golden_chain_L={L}_chi={chi}_Jeff={Jeff}"
     f"_xi={x_initial}_xf={x_final}"

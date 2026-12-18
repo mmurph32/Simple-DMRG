@@ -1,6 +1,4 @@
 import numpy as np
-import matplotlib
-matplotlib.use("QtAgg")
 import matplotlib.pyplot as plt
 from pathlib import Path
 

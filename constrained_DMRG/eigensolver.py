@@ -9,7 +9,7 @@ from constrained_DMRG.effective_hamiltonian import (
 
 
 def eigensolver(mpo, centre, theta, L_env, R_env,
-                tol=1e-9, ncv=100, k=1):
+                tol=1e-9, ncv=24, k=1):
 
     # Record the structure of theta
     keys = list(theta.keys())
@@ -26,8 +26,10 @@ def eigensolver(mpo, centre, theta, L_env, R_env,
 
     dim = sum(sizes.values())
 
-    if not 1 <= k <= dim:
-        raise ValueError("Invalid number of eigenvalues")
+    # if not 1 <= k <= dim:
+    #     raise ValueError("Invalid number of eigenvalues")  (for k = 1)
+
+    k = min(k, dim)
 
     # Convert dictionary into vector
     def pack(blocks):

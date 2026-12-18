@@ -10,9 +10,9 @@ from constrained_DMRG.grow import anyon_grow_and_sweep
 from constrained_DMRG.checkpoint import save_mps
 
 
-L = 103
-chi = 32
-Jeff = 0.25
+L = 199
+chi = 256
+Jeff = 5
 
 x_initial = 0
 x_final = 0

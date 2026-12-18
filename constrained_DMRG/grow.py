@@ -145,9 +145,17 @@ def anyon_idmrg(jeff, chi_max, max_sites,
 
             theta = initialise_theta(schmidt)
 
+        # k = 10 if step % 5 == 0 or L == max_sites else 1   # Save Excitation Spectrum every 5 grow steps (10 L steps)
+        # ncv = 24 if k == 10 else 12
+
+        k = 10 if (L - 1) % 12 == 0 else 1
+        ncv = 24 if k == 10 else 12
+
         E_local, theta_new, eigenvalues, calls = eigensolver(
             window, 0, theta,
-            left_env, right_env
+            left_env, right_env,
+            k=k,
+            ncv=ncv
         )
 
         A, B, discarded, schmidt = truncation(
@@ -204,8 +212,9 @@ def anyon_idmrg(jeff, chi_max, max_sites,
             "chi_tau": chi_tau,
             "discarded_weight": discarded,
             "matvec_calls": calls,
+            "eigenvalues": eigenvalues.copy(),
             "e_bulk": None if previous_energy is None
-                      else (E - previous_energy) / 2
+                    else (E - previous_energy) / 2
         })
 
         previous_energy = E

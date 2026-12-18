@@ -1,0 +1,168 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import numpy as np
+import matplotlib.pyplot as plt
+import pickle
+from time import perf_counter
+from constrained_DMRG.checkpoint import load_mps
+from constrained_DMRG.entanglement import entanglement_entropy
+from constrained_DMRG.central_charge import (
+    central_charge_fit,
+    plot_entropy
+)
+
+# ========================================
+# Select simulation
+# ========================================
+
+L = 997
+chi = 256
+Jeff = 0.63
+
+x_initial = 0
+x_final = 0
+tol = 1e-9
+
+# ========================================
+# Analysis settings
+# ========================================
+
+TRIM = 0.2
+
+PLOT_NORMAL = True
+PLOT_LOG = True
+PLOT_OCCUPATION = False
+PLOT_BOND_DIMENSIONS = False
+
+# ========================================
+# ARC results directory
+# ========================================
+
+OUTPUTS = Path(r"Y:\AGS_Anyons\outputs\10_week_M")
+
+#"Y:\AGS_Anyons\outputs\10_week_M\constrained_chain_L=997_chi=128_Jeff=-0.75_xi=0_xf=0_tol=1e-09\mps.pkl"
+
+TAG = (
+    f"constrained_chain_L={L}_chi={chi}_Jeff={float(Jeff)}"
+    f"_xi={x_initial}_xf={x_final}"
+    f"_tol={tol:.0e}_retry1"
+)
+
+OUTPUT = OUTPUTS / TAG
+
+# ========================================
+# Load results
+# ========================================
+
+if not (OUTPUT / "mps.pkl").is_file():
+    raise FileNotFoundError(f"MPS not found:\n{OUTPUT}")
+
+if not (OUTPUT / "history.pkl").is_file():
+    raise FileNotFoundError(f"History not found:\n{OUTPUT}")
+
+print("Loading MPS from ARC...", flush=True)
+
+start = perf_counter()
+
+mps = load_mps(OUTPUT / "mps.pkl")
+
+load_time = perf_counter() - start
+
+print(f"MPS loading time: {load_time:.3f} s")
+
+with open(OUTPUT / "history.pkl", "rb") as f:
+    history = pickle.load(f)
+
+# ========================================
+# Convergence
+# ========================================
+
+sweeps = history["sweeps"]
+
+print(f"L={L}, chi={chi}, Jeff={Jeff}")
+print(f"Energy: {history['energy'].real:.12f}")
+
+# print(f"Polishing sweeps: {len(sweeps)}")
+# print(f"Runtime: {history['runtime']:.2f} s")
+
+if sweeps:
+    print(f"Converged: {sweeps[-1]['delta_E'] < tol}")
+    # print(f"Final dE: {sweeps[-1]['delta_E']:.3e}")
+    # print(f"Max discarded: {sweeps[-1]['max_discarded']:.3e}")
+
+# ========================================
+# Entanglement and central charge
+# ========================================
+
+print("Calculating entanglement...", flush=True)
+
+start = perf_counter()
+
+S, n, chi_I, chi_tau = entanglement_entropy(mps)
+
+entropy_time = perf_counter() - start
+
+print(f"Entanglement calculation time: {entropy_time:.3f} s")
+
+start = perf_counter()
+
+results = central_charge_fit(S, n, trim=TRIM)
+
+fit_time = perf_counter() - start
+
+print(f"Central charge fitting time: {fit_time:.3f} s")
+
+print(f"Total loading + analysis time: "
+      f"{load_time + entropy_time + fit_time:.3f} s")
+
+print(f"Central charge: {results['c_corrected']:.4f}")
+# print(f"Correction coefficient: {results['A']:.4f}")
+
+plot_entropy(
+    results,
+    chi=chi,
+    Jeff=Jeff,
+    plot_normal=PLOT_NORMAL,
+    plot_log=PLOT_LOG
+)
+
+# ========================================
+# Occupation profile
+# ========================================
+
+x = np.arange(L)
+
+if PLOT_OCCUPATION:
+
+    plt.figure(figsize=(9, 4))
+
+    plt.plot(x, n, ".-")
+
+    plt.xlabel("Fusion label")
+    plt.ylabel(r"$P(\tau)$")
+    plt.title(f"L={L}, chi={chi}, Jeff={Jeff}")
+    plt.tight_layout()
+    plt.show()
+
+# ========================================
+# Bond dimensions
+# ========================================
+
+if PLOT_BOND_DIMENSIONS:
+
+    plt.figure(figsize=(9, 4))
+
+    plt.plot(x, chi_I, label=r"$\chi_{\mathbf{I}}$")
+    plt.plot(x, chi_tau, label=r"$\chi_\tau$")
+    plt.plot(x, chi_I + chi_tau, "--", label=r"$\chi$")
+
+    plt.xlabel("Fusion label")
+    plt.ylabel("Bond dimension")
+    plt.title(f"L={L}, chi={chi}, Jeff={Jeff}")
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
