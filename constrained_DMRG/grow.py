@@ -246,12 +246,14 @@ def anyon_grow_and_sweep(
         E_before = energy(mps, mpo)
         sweep_history = []
         completed_sweeps = 0
+        sweep_progress = None
         state = {
             "version": 1, "stage": "polishing", "parameters": params,
             "mps": mps, "growth_history": growth_history,
             "sweep_history": sweep_history,
             "energy_before_polishing": E_before,
-            "completed_sweeps": completed_sweeps
+            "completed_sweeps": completed_sweeps,
+            "sweep_progress": None
         }
         if checkpoint_path is not None:
             save_checkpoint(state, checkpoint_path)
@@ -261,6 +263,7 @@ def anyon_grow_and_sweep(
         sweep_history = state["sweep_history"]
         E_before = state["energy_before_polishing"]
         completed_sweeps = state["completed_sweeps"]
+        sweep_progress = state.get("sweep_progress")
         mpo = fibonacci_mpo(max_sites, jeff)
     elif state.get("stage") == "complete":
         mps = state["mps"]
@@ -274,27 +277,38 @@ def anyon_grow_and_sweep(
 
     remaining = max(0, number_of_sweeps - completed_sweeps)
 
-    def after_sweep(current_mps, new_history):
-        nonlocal sweep_history, completed_sweeps, state
-        sweep_history.extend(new_history)
-        completed_sweeps = len(sweep_history)
+    def after_sweep(current_mps, new_history, progress):
+        nonlocal sweep_history, completed_sweeps, state, sweep_progress
+        if new_history:
+            sweep_history.extend(new_history)
+            completed_sweeps = len(sweep_history)
+        sweep_progress = progress
         state = {
-            "version": 1, "stage": "polishing", "parameters": params,
+            "version": 2, "stage": "polishing", "parameters": params,
             "mps": current_mps, "growth_history": growth_history,
             "sweep_history": sweep_history,
             "energy_before_polishing": E_before,
-            "completed_sweeps": completed_sweeps
+            "completed_sweeps": completed_sweeps,
+            "sweep_progress": sweep_progress
         }
         if checkpoint_path is not None:
             save_checkpoint(state, checkpoint_path)
-            print(f"\nPolishing checkpoint saved after sweep {completed_sweeps}.", flush=True)
+            if progress is None:
+                print(f"\nPolishing checkpoint saved after sweep {completed_sweeps}.", flush=True)
+            else:
+                print(
+                    f"\nPolishing checkpoint saved: sweep {completed_sweeps + 1}, "
+                    f"{progress['direction']} next bond={progress['next_i']}.", flush=True
+                )
 
     if remaining:
         mps, E_after, new_history = sweep(
             mps, mpo, bond_dim=chi_max,
             number_of_sweeps=remaining, tol=tol, verbose=verbose,
             sweep_offset=completed_sweeps,
-            checkpoint_callback=after_sweep
+            checkpoint_callback=after_sweep,
+            checkpoint_interval=checkpoint_interval,
+            resume_state=sweep_progress
         )
     else:
         E_after = energy(mps, mpo)
