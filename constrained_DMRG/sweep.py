@@ -16,7 +16,8 @@ from constrained_DMRG.environments import (
 
 
 def sweep(mps, mpo, bond_dim, number_of_sweeps=20,
-          tol=1e-9, verbose=True):
+          tol=1e-9, verbose=True, sweep_offset=0,
+          checkpoint_callback=None):
 
     total_start = perf_counter()
 
@@ -150,7 +151,7 @@ def sweep(mps, mpo, bond_dim, number_of_sweeps=20,
         elapsed = perf_counter() - start
 
         history.append({
-            "sweep": n + 1,
+            "sweep": sweep_offset + n + 1,
             "energy": E_new,
             "delta_E": delta_E,
             "max_discarded": max(discarded_weights),
@@ -158,6 +159,9 @@ def sweep(mps, mpo, bond_dim, number_of_sweeps=20,
             "matvec_calls": sum(matvec_calls),
             "runtime": elapsed
         })
+
+        if checkpoint_callback is not None:
+            checkpoint_callback(mps, [history[-1]])
 
         if verbose:
 
