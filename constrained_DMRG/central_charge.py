@@ -83,18 +83,33 @@ def plot_entropy(results, chi, Jeff,
     L = len(x)
 
     # ========================================
+    # Create combined figure
+    # ========================================
+
+    nrows = int(plot_normal) + int(plot_log)
+
+    if nrows == 0:
+        return
+
+    fig, axes = plt.subplots(
+        nrows, 2,
+        figsize=(12, 4.5 * nrows),
+        sharex="row",
+        squeeze=False
+    )
+    fig.canvas.manager.set_window_title(
+    f"Entropy_L={L}_chi={chi}_Jeff={Jeff}_c={c:.2f}")
+
+    row = 0
+
+    # ========================================
     # Real-space entropy
     # ========================================
 
     if plot_normal:
 
-        fig, axes = plt.subplots(
-            1, 2, figsize=(12, 4.5),
-            sharex=True
-        )
-
         # Raw entropy
-        ax = axes[0]
+        ax = axes[row, 0]
 
         ax.plot(
             x, S,
@@ -110,7 +125,7 @@ def plot_entropy(results, chi, Jeff,
         ax.grid(alpha=0.15)
 
         # Corrected entropy
-        ax = axes[1]
+        ax = axes[row, 1]
 
         ax.scatter(
             x[~mask], S_corrected[~mask],
@@ -137,10 +152,7 @@ def plot_entropy(results, chi, Jeff,
         ax.legend()
         ax.grid(alpha=0.15)
 
-        fig.suptitle(f"L={L}, chi={chi}, Jeff={Jeff}")
-        fig.tight_layout()
-
-        plt.show(block=True)
+        row += 1
 
     # ========================================
     # Logarithmic conformal coordinates
@@ -148,18 +160,13 @@ def plot_entropy(results, chi, Jeff,
 
     if plot_log:
 
-        fig, axes = plt.subplots(
-            1, 2, figsize=(12, 4.5),
-            sharex=True
-        )
-
         valid = np.isfinite(X)
         excluded = valid & ~mask
 
         order = np.argsort(X[valid])
 
         # Raw entropy
-        ax = axes[0]
+        ax = axes[row, 0]
 
         ax.scatter(
             X[excluded], S[excluded],
@@ -180,7 +187,7 @@ def plot_entropy(results, chi, Jeff,
         ax.grid(alpha=0.15)
 
         # Corrected entropy
-        ax = axes[1]
+        ax = axes[row, 1]
 
         ax.scatter(
             X[excluded], S_corrected[excluded],
@@ -208,7 +215,20 @@ def plot_entropy(results, chi, Jeff,
         ax.legend()
         ax.grid(alpha=0.15)
 
-        fig.suptitle(f"L={L}, chi={chi}, Jeff={Jeff}")
-        fig.tight_layout()
+    # ========================================
+    # Final figure
+    # ========================================
 
-        plt.show(block=True)
+    fig.suptitle(f"L={L}, chi={chi}, Jeff={Jeff}")
+    fig.tight_layout()
+
+    plt.show(block=True)
+
+    filename = f"Entropy_L={L}_chi={chi}_Jeff={Jeff}_c={c:.2f}"
+
+    fig.savefig(
+        filename + ".pdf",
+        bbox_inches="tight"
+    )
+
+    plt.show(block=True)

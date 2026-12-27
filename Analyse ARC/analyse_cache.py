@@ -18,8 +18,8 @@ from constrained_DMRG.central_charge import (
 # ========================================
 
 L = 499
-chi = 256
-Jeff = 0.1
+chi = 500
+Jeff = 0.63
 
 x_initial = 0
 x_final = 0
@@ -44,7 +44,7 @@ PLOT_LOG = True
 PLOT_OCCUPATION = False
 PLOT_BOND_DIMENSIONS = False
 
-PLOT_OCCUPATION_ENVELOPE = True
+PLOT_OCCUPATION_ENVELOPE = False
 PLOT_FOURIER = False
 
 # Only available if stored in the cache

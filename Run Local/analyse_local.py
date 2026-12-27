@@ -24,9 +24,9 @@ from constrained_DMRG.correlations import (
 # Select simulation
 # ========================================
 
-L = 199
-chi = 128
-Jeff = 5
+L = 397
+chi = 256
+Jeff = -1.25
 
 x_initial = 0
 x_final = 0
